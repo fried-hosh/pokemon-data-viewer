@@ -613,6 +613,10 @@ export const getPokemonDetails = async (pokemonName: string): Promise<PokemonDet
   // フレーバーテキスト / 最新のものだけ取り出す
   const flavorText = speciesData.flavor_text_entries.filter((entry) => entry.language.name === "ja").at(-1)?.flavor_text ?? speciesData.flavor_text_entries.filter((entry) => entry.language.name === "en").at(-1)?.flavor_text ?? null;
 
+  // APIの図鑑フレーバーテキストに混ざっているふりがな用のデータを取り除く
+  // 例: ！反復練習はんぷくれんしゅう反復練習 → 反復練習
+  const clearFlavorText = flavorText?.replaceAll(/！?\p{Cc}\p{Cc}(.+?)[ぁ-ゖー]+\1/gu, "$1") ?? null;
+
   return {
     id: pokemonData.id,
     name: pokemonData.name,
@@ -624,6 +628,6 @@ export const getPokemonDetails = async (pokemonName: string): Promise<PokemonDet
     evolutionArtworks: evolutionArtworks,
     typeEffectiveness,
     pokemonMoves: pokemonData.moves,
-    flavorText,
+    flavorText: clearFlavorText,
   };
 };
