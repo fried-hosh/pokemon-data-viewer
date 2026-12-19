@@ -183,7 +183,7 @@ export const getPokemonMoves = async (pokemonMoves: PokemonMoveData): Promise<Po
     const pp = data.pp;
     const damageClass = data.damage_class.name;
     const name = pokemonMove.move.name;
-    const flavorText = data.flavor_text_entries.filter((entry) => entry.language.name === "ja").at(-1)?.flavor_text ?? data.flavor_text_entries.filter((entry) => entry.language.name === "en").at(-1)?.flavor_text ?? null;
+    const flavorText = data.flavor_text_entries.filter((entry) => entry.language.name === "ja" && !entry.flavor_text.includes("使えません")).at(-1)?.flavor_text ?? data.flavor_text_entries.filter((entry) => entry.language.name === "en").at(-1)?.flavor_text ?? null;
 
     // 習得方法ごとにカード一枚分を作る (同じ技をレベルとわざマシンで覚えるなら二枚になる)
     return pokemonMove.version_group_details.map((detail) => {
