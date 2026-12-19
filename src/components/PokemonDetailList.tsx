@@ -184,8 +184,9 @@ const PokemonDetailList = ({ details, moves, isMovesLoading, isMovesError }: Pro
               )}
             </div>
             {/* 図鑑テキスト */}
+            {/* 文章の区切り単位で改行。1単位が長すぎる場合はそのまま折り返し */}
             <div className={`col-start-1 row-start-1 ${abilityView === "ability" ? "invisible" : ""}`}>
-              {details.flavorText === null ? <p className="text-olive-500 dark:text-slate-300">図鑑データが追加されていません</p> : <span className="text-lg text-olive-600 leading-relaxed dark:text-slate-300 break-keep">{details.flavorText.replaceAll("\n", "　")}</span>}
+              {details.flavorText === null ? <p className="text-olive-500 dark:text-slate-300">図鑑データが追加されていません</p> : <span className="text-lg text-olive-600 leading-relaxed dark:text-slate-300 break-keep wrap-anywhere">{details.flavorText.replaceAll("\n", "　")}</span>}
             </div>
           </div>
         </section>

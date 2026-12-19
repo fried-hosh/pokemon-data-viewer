@@ -57,6 +57,9 @@ const moveSchema = z.object({
       language: z.object({
         name: z.string(),
       }),
+      version_group: z.object({
+        name: z.string(),
+      }),
     }),
   ),
 });
@@ -183,7 +186,9 @@ export const getPokemonMoves = async (pokemonMoves: PokemonMoveData): Promise<Po
     const pp = data.pp;
     const damageClass = data.damage_class.name;
     const name = pokemonMove.move.name;
-    const flavorText = data.flavor_text_entries.filter((entry) => entry.language.name === "ja").at(-1)?.flavor_text ?? data.flavor_text_entries.filter((entry) => entry.language.name === "en").at(-1)?.flavor_text ?? null;
+    // 技一覧と同じ作品の技説明文を優先し、なければ日本語の最新 -> 英語の最新の順に探す
+    const jaFlavorEntry = data.flavor_text_entries.find((entry) => entry.version_group.name === targetVersionGroupName && entry.language.name === "ja");
+    const flavorText = jaFlavorEntry?.flavor_text ?? data.flavor_text_entries.filter((entry) => entry.language.name === "ja" && !entry.flavor_text.includes("使えません")).at(-1)?.flavor_text ?? data.flavor_text_entries.filter((entry) => entry.language.name === "en").at(-1)?.flavor_text ?? null;
 
     // 習得方法ごとにカード一枚分を作る (同じ技をレベルとわざマシンで覚えるなら二枚になる)
     return pokemonMove.version_group_details.map((detail) => {
