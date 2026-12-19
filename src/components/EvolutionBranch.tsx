@@ -131,7 +131,7 @@ const EvolutionBranch = ({ startPokemonName, evolutionPaths, evolutionArtworks, 
                 {formatEvolutionConditions(conditions).map((condition) => (
                   // 条件文
                   <p key={`${index}-${condition.key}`} className="flex flex-col">
-                    <span className={`${isSelected ? "text-red-400 dark:text-amber-100" : ""} whitespace-nowrap`}>{condition.label}: </span>
+                    <span className={`${isSelected ? "text-olive-700 dark:text-amber-100" : ""} whitespace-nowrap`}>{condition.label}: </span>
                     <span>{condition.value}</span>
                   </p>
                 ))}
@@ -193,7 +193,7 @@ const EvolutionBranch = ({ startPokemonName, evolutionPaths, evolutionArtworks, 
                       {path.evoDetails.map((conditions, index) =>
                         formatEvolutionConditions(conditions).map((condition) => (
                           <span key={`${index}-${condition.key}`} className="text-base text-center">
-                            <span className={`block ${isBranchSelected ? "text-red-400 dark:text-amber-100" : ""}`}>{condition.label}:</span>
+                            <span className={`block ${isBranchSelected ? "text-olive-700 dark:text-amber-100" : ""}`}>{condition.label}:</span>
                             <span className="whitespace-nowrap">{condition.value}</span>
                           </span>
                         )),
