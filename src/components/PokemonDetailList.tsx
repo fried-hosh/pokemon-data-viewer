@@ -31,8 +31,14 @@ const PokemonDetailList = ({ details, moves, isMovesLoading, isMovesError }: Pro
   // 特性・図鑑テキスト切り替え
   const [abilityView, setAbilityView] = useState<AbilityTab>("ability");
   const abilityViewClassName = "dark:text-white font-semibold underline underline-offset-6 decoration-3 decoration-(--accent)";
+  // 色違いスプライト切り替え
+  const [isShiny, setIsShiny] = useState(false);
+  const displayImageUrl = isShiny ? details.shinyImageUrl : details.imageUrl;
+  // 色違い切り替えボタンのクラス
+  const shinySwitchColorClassName = isShiny ? "border-(--accent) text-(--accent)" : "border-olive-400 dark:border-slate-400 text-olive-400 dark:text-slate-400";
 
   // 表示するポケモンが変わったら、モバイルのタブを種族値に、図鑑テキストを特性テキストに戻す
+  // 色違いのスプライトも通常色に戻す
   // - キャッシュがあるとそのコンポーネントは作り直されず、前回選択していたタブの状態が残ってしまうため
   // - key={pokemonName} で作り直すと進化表での選択時にモーダルが閉じられてしまう
   // - イベントハンドラではブラウザの 戻る/進む に対応ができない
@@ -43,6 +49,7 @@ const PokemonDetailList = ({ details, moves, isMovesLoading, isMovesError }: Pro
     setPrevPokemonName(details.name);
     setActiveTab("stats");
     setAbilityView("ability");
+    setIsShiny(false);
   }
 
   const tabBackgroundRef = useRef<HTMLSpanElement>(null);
@@ -89,7 +96,30 @@ const PokemonDetailList = ({ details, moves, isMovesLoading, isMovesError }: Pro
       {/* 進化表のみをスクロールアンカーの候補にすることで、特性欄の行数変化によるカーソルのずれをなくす */}
       <section className={`[overflow-anchor:none] ${panelClassName} animate-detail-panel-fade-in`}>
         <div className="grid grid-cols-2 md:grid-cols-[2fr_3fr] lg:grid-cols-2 gap-4">
-          {details.imageUrl !== null && <img className="mx-auto size-30 md:size-48 object-contain" src={details.imageUrl} alt={jaName} />}
+          {/* 画像 */}
+          <div className="relative">
+            {displayImageUrl !== null && <img className="mx-auto size-30 md:size-48 object-contain" src={displayImageUrl} alt={jaName} />}
+            {/* 色違い切り替えボタン */}
+            <button
+              type="button"
+              aria-label={details.shinyImageUrl === null ? "色違いの画像なし" : "色違い"}
+              aria-pressed={isShiny}
+              onClick={() => setIsShiny(!isShiny)}
+              disabled={details.shinyImageUrl === null}
+              className={`
+            absolute -top-1 -left-1 size-6 sm:size-7 border-2
+            rounded-full bg-(--code-bg) grid place-items-center transition-colors
+            enabled:hover:bg-olive-200 enabled:dark:hover:bg-slate-700 enabled:hover:cursor-pointer
+            disabled:border-dashed disabled:opacity-50
+            ${shinySwitchColorClassName}
+            `}
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4 sm:size-5">
+                <path d="M10 3l1.9 5.6L17.5 10.5l-5.6 1.9L10 18l-1.9-5.6L2.5 10.5l5.6-1.9z" />
+                <path d="M18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" />
+              </svg>
+            </button>
+          </div>
           <div className="flex flex-col gap-2">
             <h2>{jaName}</h2>
             <ul className="flex gap-1 font-bold lg:flex-col lg:items-start">
