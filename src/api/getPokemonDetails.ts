@@ -45,6 +45,7 @@ const PokemonSchema = z.object({
     other: z.object({
       "official-artwork": z.object({
         front_default: z.string().nullable(),
+        front_shiny: z.string().nullable(),
       }),
     }),
   }),
@@ -183,6 +184,7 @@ export type PokemonDetails = {
   id: number;
   name: string;
   imageUrl: string | null;
+  shinyImageUrl: string | null;
   types: PokemonType[];
   stats: { name: string; baseStat: number }[];
   abilities: {
@@ -621,6 +623,7 @@ export const getPokemonDetails = async (pokemonName: string): Promise<PokemonDet
     id: pokemonData.id,
     name: pokemonData.name,
     imageUrl: pokemonData.sprites.other["official-artwork"].front_default,
+    shinyImageUrl: pokemonData.sprites.other["official-artwork"].front_shiny,
     types,
     stats,
     abilities,
