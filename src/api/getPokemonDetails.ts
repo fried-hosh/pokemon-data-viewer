@@ -197,6 +197,7 @@ export type PokemonDetails = {
   typeEffectiveness: TypeEffectivenessGroup[] | null;
   pokemonMoves: PokemonMoveData;
   flavorText: string | null;
+  megaForms: string[];
 };
 
 type NamedApiResourceWithJa = {
@@ -619,6 +620,11 @@ export const getPokemonDetails = async (pokemonName: string): Promise<PokemonDet
   // 例: ！反復練習はんぷくれんしゅう反復練習 → 反復練習
   const clearFlavorText = flavorText?.replaceAll(/！?\p{Cc}\p{Cc}(.+?)[ぁ-ゖー]+\1/gu, "$1") ?? null;
 
+  // メガシンカと通常形態を取り出す
+  const candidateMegaForms = speciesData.varieties.filter((variety) => variety.is_default || variety.pokemon.name.includes("-mega")).map((variety) => variety.pokemon.name);
+  // メガシンカがないポケモンと、ガラルヤドランのようにメガシンカがなくても原種のメガが表示されてしまうケースを除外
+  const megaForms = candidateMegaForms.length >= 2 && candidateMegaForms.includes(pokemonData.name) ? candidateMegaForms : [];
+
   return {
     id: pokemonData.id,
     name: pokemonData.name,
@@ -632,5 +638,6 @@ export const getPokemonDetails = async (pokemonName: string): Promise<PokemonDet
     typeEffectiveness,
     pokemonMoves: pokemonData.moves,
     flavorText: clearFlavorText,
+    megaForms,
   };
 };

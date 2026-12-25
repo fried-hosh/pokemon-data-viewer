@@ -179,13 +179,16 @@ h1 {
     margin: 20px 0;
   }
 }
-h2 {
-  font-size: 22px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 18px;
+/* layer baseにしてtailwindで変更できるようにする */
+@layer base {
+  h2 {
+    font-size: 22px;
+    line-height: 118%;
+    letter-spacing: -0.24px;
+    margin: 0 0 8px;
+    @media (max-width: 1024px) {
+      font-size: 18px;
+    }
   }
 }
 p {
