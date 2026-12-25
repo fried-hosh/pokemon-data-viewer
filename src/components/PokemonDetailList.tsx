@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type PokemonDetails } from "../api/getPokemonDetails";
 import { pokemonTypeMap } from "../lib/pokemonTypeMap";
 import PokemonEvolutionPanel from "./PokemonEvolutionPanel";
@@ -8,6 +8,7 @@ import type { PokemonMoveItem } from "../api/getPokemonMoves";
 import { motion } from "motion/react";
 import { pokemonJaNameMap } from "../lib/pokemonSearchMap";
 import LoadingSpinner from "./LoadingSpinner";
+import { Link } from "react-router-dom";
 
 type Props = {
   details: PokemonDetails;
@@ -37,8 +38,35 @@ const PokemonDetailList = ({ details, moves, isMovesLoading, isMovesError }: Pro
   // 色違い切り替えボタンのクラス
   const shinySwitchColorClassName = isShiny ? "border-(--accent) text-(--accent)" : "border-olive-400 dark:border-slate-400 text-olive-400 dark:text-slate-400";
 
+  // メガシンカ一覧の開閉
+  const [isOpenMega, setIsOpenMega] = useState(false);
+  const handleMegaList = () => {
+    setIsOpenMega(!isOpenMega);
+  };
+  // メガシンカ一覧の外をクリックで閉じる
+  const megaMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!isOpenMega) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      // event.targetの型よりもcontains()が要求するNode型の方が範囲が狭いため型ガードする
+      if (target instanceof Node) {
+        const isInsideMenu = megaMenuRef.current?.contains(target);
+        if (isInsideMenu) return;
+        setIsOpenMega(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [isOpenMega]);
+
   // 表示するポケモンが変わったら、モバイルのタブを種族値に、図鑑テキストを特性テキストに戻す
-  // 色違いのスプライトも通常色に戻す
+  // 色違いのスプライト等も元に戻す
   // - キャッシュがあるとそのコンポーネントは作り直されず、前回選択していたタブの状態が残ってしまうため
   // - key={pokemonName} で作り直すと進化表での選択時にモーダルが閉じられてしまう
   // - イベントハンドラではブラウザの 戻る/進む に対応ができない
@@ -50,6 +78,7 @@ const PokemonDetailList = ({ details, moves, isMovesLoading, isMovesError }: Pro
     setActiveTab("stats");
     setAbilityView("ability");
     setIsShiny(false);
+    setIsOpenMega(false);
   }
 
   const tabBackgroundRef = useRef<HTMLSpanElement>(null);
@@ -120,8 +149,8 @@ const PokemonDetailList = ({ details, moves, isMovesLoading, isMovesError }: Pro
               </svg>
             </button>
           </div>
-          <div className="flex flex-col gap-2">
-            <h2>{jaName}</h2>
+          <div className="flex flex-col gap-1.5">
+            <h2 className="mb-1">{jaName}</h2>
             <ul className="flex gap-1 font-bold lg:flex-col lg:items-start">
               {details.types.map((type) => {
                 const typeInfo = pokemonTypeMap[type];
@@ -142,12 +171,12 @@ const PokemonDetailList = ({ details, moves, isMovesLoading, isMovesError }: Pro
               <button
                 type="button"
                 className="
-              inline-flex items-center gap-2
+              inline-flex items-center gap-1.5
               lg:hidden self-start rounded-xl border border-(--border)
-              px-3 py-2 shadow-sm text-olive-700 dark:text-white font-semibold
+              px-3 py-1 shadow-sm text-olive-700 dark:text-white font-semibold
               bg-olive-300 hover:bg-olive-400
               dark:bg-slate-800 dark:hover:bg-white/15
-              transition active:scale-95
+              transition active:scale-95 select-none
               "
                 onClick={() => evolutionDialogRef.current?.showModal()}
               >
@@ -163,12 +192,75 @@ const PokemonDetailList = ({ details, moves, isMovesLoading, isMovesError }: Pro
               </button>
             ) : (
               <p
-                className="lg:hidden self-start rounded-xl px-3 py-2 font-semibold border border-slate-300 border-dashed
+                className="lg:hidden self-start rounded-xl px-3 py-1 font-semibold border border-slate-300 border-dashed
                 text-olive-400 dark:text-slate-400
                 bg-olive-200 dark:bg-slate-600 cursor-default select-none"
               >
                 進化 : なし
               </p>
+            )}
+
+            {/* メガシンカボタン */}
+            {details.megaForms.length > 0 && (
+              <div ref={megaMenuRef} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={isOpenMega}
+                  onClick={handleMegaList}
+                  className="inline-flex items-center gap-1.5
+                  self-start rounded-xl border border-(--border)
+                  px-3 py-1 shadow-sm text-olive-700 dark:text-white font-semibold
+                  bg-olive-300 hover:bg-olive-400
+                  dark:bg-slate-800 dark:hover:bg-white/15
+                  transition active:scale-95 select-none"
+                >
+                  <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 2l7 10-7 10-7-10z" />
+                    <path d="M12 7l3.5 5-3.5 5-3.5-5z" />
+                  </svg>
+                  メガシンカ
+                </button>
+                {/* メガシンカ一覧 */}
+                {isOpenMega && (
+                  <ul
+                    className="
+                    absolute top-full left-0 z-50 flex min-w-auto flex-col gap-0.5 mt-1 p-1.5 shadow-md
+                    border rounded-xl border-olive-300 dark:border-slate-400
+                    bg-olive-100/80 dark:bg-slate-900/80"
+                  >
+                    {details.megaForms.map((form) => {
+                      const isSelected = form === details.name;
+                      // 表示中のポケモンは薄く表示し選択不可
+                      return (
+                        <li key={form} aria-current={isSelected ? "page" : undefined}>
+                          {isSelected ? (
+                            <span
+                              className="
+                      block text-center p-0.5 px-2 font-bold text-lg border rounded border-olive-700/15 dark:border-slate-200/20
+                      bg-olive-50 dark:bg-slate-900 opacity-50
+                      whitespace-nowrap select-none"
+                            >
+                              {pokemonJaNameMap[form] ?? form}
+                            </span>
+                          ) : (
+                            <Link
+                              to={`/pokemon/${form}`}
+                              className="
+                      block text-center p-0.5 px-2 font-bold text-lg border rounded border-olive-700/15 dark:border-slate-200/20
+                      hover:ring hover:ring-pink-400 dark:hover:ring-amber-50
+                      bg-olive-50 dark:bg-slate-900
+                      hover:bg-olive-200 hover:text-black dark:hover:bg-amber-500 dark:hover:text-white
+                      transition-colors whitespace-nowrap select-none"
+                            >
+                              {pokemonJaNameMap[form] ?? form}
+                            </Link>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
             )}
           </div>
         </div>
