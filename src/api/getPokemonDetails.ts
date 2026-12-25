@@ -621,7 +621,9 @@ export const getPokemonDetails = async (pokemonName: string): Promise<PokemonDet
   const clearFlavorText = flavorText?.replaceAll(/！?\p{Cc}\p{Cc}(.+?)[ぁ-ゖー]+\1/gu, "$1") ?? null;
 
   // メガシンカと通常形態を取り出す
-  const megaForms = speciesData.varieties.filter((variety) => variety.is_default || variety.pokemon.name.includes("-mega")).map((variety) => variety.pokemon.name);
+  const candidateMegaForms = speciesData.varieties.filter((variety) => variety.is_default || variety.pokemon.name.includes("-mega")).map((variety) => variety.pokemon.name);
+  // メガシンカがないポケモンと、ガラルヤドランのようにメガシンカがなくても原種のメガが表示されてしまうケースを除外
+  const megaForms = candidateMegaForms.length >= 2 && candidateMegaForms.includes(pokemonData.name) ? candidateMegaForms : [];
 
   return {
     id: pokemonData.id,
