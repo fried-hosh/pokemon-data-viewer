@@ -1,9 +1,11 @@
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import { Link, Outlet, useNavigate, useParams } from "react-router-dom";
 import PokemonSearchForm from "../components/PokemonSearchForm";
-import { pokemonSearchMap } from "../lib/pokemonSearchMap";
+import { pokemonJaNameMap, pokemonSearchMap } from "../lib/pokemonSearchMap";
+import { useEffect } from "react";
 
 const PokemonLayout = () => {
   const navigate = useNavigate();
+  const { pokemonName } = useParams();
 
   const handleSearch = (name: string) => {
     if (!Object.hasOwn(pokemonSearchMap, name)) {
@@ -11,6 +13,14 @@ const PokemonLayout = () => {
     }
     navigate(`/pokemon/${pokemonSearchMap[name]}`);
   };
+
+  useEffect(() => {
+    if (!pokemonName) {
+      document.title = "PeekDex - Pokemon Data Viewer";
+      return;
+    }
+    document.title = `${pokemonJaNameMap[pokemonName] ?? pokemonName} - PeekDex`;
+  }, [pokemonName]);
 
   return (
     <div>
