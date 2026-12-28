@@ -1,4 +1,3 @@
-import "./App.css";
 import { Route, Routes } from "react-router-dom";
 import PokemonDetailPage from "./pages/PokemonDetailPage";
 import PokemonLayout from "./layouts/PokemonLayout";
