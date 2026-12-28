@@ -86,6 +86,13 @@
 }
 
 @layer base {
+  html {
+    /* スクロールバー分の幅を常に確保する */
+    scrollbar-gutter: stable;
+    /* スクロールが不要な高さのページでUIの切れ目が生まれてしまうため空のスクロールバーを常に表示 */
+    overflow-y: scroll;
+  }
+  /* モーダルが開いている間はスクロールを無効化 */
   html:has(dialog:modal) {
     overflow: hidden;
   }
