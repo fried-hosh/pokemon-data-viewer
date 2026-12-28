@@ -341,6 +341,7 @@ const PokemonDetailList = ({ details, moves, isMovesLoading, isMovesError }: Pro
           >
             {activeTab === id && (
               <motion.span
+                key={details.name}
                 ref={tabBackgroundRef}
                 drag="x"
                 onDragStart={() => (isDraggedRef.current = true)}
@@ -364,7 +365,7 @@ const PokemonDetailList = ({ details, moves, isMovesLoading, isMovesError }: Pro
 
                   setActiveTab(nextTab?.id);
                 }}
-                layoutId="detail-tab-button"
+                layoutId={`detail-tab-button-${details.name}`}
                 className="absolute inset-0 rounded-2xl
                 bg-linear-to-b from-olive-300 to-olive-100
                 dark:from-slate-700 dark:to-slate-600
